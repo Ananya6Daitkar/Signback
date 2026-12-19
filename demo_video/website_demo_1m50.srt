@@ -1,0 +1,35 @@
+1
+00:01:00,000 --> 00:01:12,000
+Here is the working prototype. I upload a consented ASL workplace update, and SignBack sends it to Sign-Speak's IRIS 5 through our server.
+
+2
+00:01:12,000 --> 00:01:27,000
+IRIS returns the English draft and source timing. The signer checks it against the video and can correct the wording.
+
+3
+00:01:27,000 --> 00:01:39,000
+Only the signer approves what the team sees. The signed source stays attached to that receipt.
+
+4
+00:01:39,000 --> 00:01:54,000
+Next, she defines the action, owner, and day she meant, with a link back to the signed moment.
+
+5
+00:01:54,000 --> 00:02:06,000
+Jordan receives a separate view of the approved note. He says back what he understood.
+
+6
+00:02:06,000 --> 00:02:19,000
+Jordan thinks the review starts Wednesday. Maya meant that blockers are due Wednesday. The update remains unconfirmed.
+
+7
+00:02:19,000 --> 00:02:34,000
+SignBack makes that gap visible. Maya clarifies the action before the team acts.
+
+8
+00:02:34,000 --> 00:02:45,000
+Jordan revises his understanding. Maya confirms it herself.
+
+9
+00:02:45,000 --> 00:02:50,000
+Now the decision is understood and traceable.

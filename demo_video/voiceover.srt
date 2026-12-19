@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:08,000
+Maya has an update for her team. She signs it: send blockers Wednesday; review Thursday.
+
+2
+00:00:08,000 --> 00:00:16,000
+Jordan reads it and thinks the review starts Wednesday. One small mix-up could send everyone the wrong way.
+
+3
+00:00:16,000 --> 00:00:24,000
+SignBack uses IRIS 5 to draft the English. Maya reviews it and chooses what the team sees.
+
+4
+00:00:24,000 --> 00:00:31,000
+She pins down the action, owner, and day, with the original signed moment still there.
+
+5
+00:00:31,000 --> 00:00:41,000
+Then Jordan says back what he understood. SignBack shows the gap before anyone acts.
+
+6
+00:00:41,000 --> 00:00:50,000
+Maya clarifies. Jordan revises. She confirms the meaning herself.
+
+7
+00:00:50,000 --> 00:00:57,000
+Now the decision has a source, a correction, and shared understanding.
+
+8
+00:00:57,000 --> 00:01:00,000
+SignBack. From translation to understanding.

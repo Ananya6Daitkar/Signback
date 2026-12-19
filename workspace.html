@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101b2c" />
+    <meta name="description" content="SignBack turns signed workplace updates into signer-approved, searchable team receipts." />
+    <title>SignBack — Clear updates. Shared understanding.</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23101b2c'/%3E%3Cpath d='M37 68V38c0-5 7-5 7 0v17-25c0-5 7-5 7 0v24-19c0-5 7-5 7 0v21-13c0-5 7-5 7 0v20c0 14-9 22-22 22-10 0-17-5-22-15l-7-13c-2-5 4-8 7-4l9 10V38c0-5 7-5 7 0z' fill='%236fcec0' transform='translate(0 -4)'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <a class="brand" href="#home" aria-label="SignBack home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 42 42" fill="none"><path d="M13 30V14c0-2.7 4-2.7 4 0v9-15c0-2.7 4-2.7 4 0v14-11c0-2.7 4-2.7 4 0v12-8c0-2.7 4-2.7 4 0v11c0 7-4.5 11-11 11-5 0-8-2.4-10.5-7.5L5 23c-1-2.5 2-4.2 3.5-2l4.5 6V14c0-2.7 4-2.7 4 0" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 6v5m-2.5-2.5h5" stroke="#F7AD91" stroke-width="2.3" stroke-linecap="round"/></svg>
+          </span>
+          <span class="brand-word">signback<span>.</span></span>
+        </a>
+
+        <div class="workspace-switcher">
+          <span class="workspace-avatar">P</span>
+          <span class="workspace-name"><strong>Product team</strong><small>Local demo workspace</small></span>
+          <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg>
+        </div>
+
+        <nav class="side-nav">
+          <p class="nav-label">WORKSPACE</p>
+          <button class="nav-item is-active" data-page="home" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span>
+          </button>
+          <button class="nav-item" data-page="receipts">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v5h5M10 12h6M10 16h6"/></svg><span>Team receipts</span><span class="nav-count" id="receipt-count">0</span>
+          </button>
+          <button class="nav-item" data-page="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Search</span>
+          </button>
+          <p class="nav-label nav-label-spaced">YOUR SPACE</p>
+          <button class="nav-item" data-page="drafts">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 12h8M8 16h4"/></svg><span>My updates</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="privacy-note"><span class="privacy-lock" aria-hidden="true">⌑</span><span><strong>Your sign stays yours.</strong><small>Nothing is shared until you approve it.</small></span></div>
+          <div class="profile-row"><div class="profile-avatar">M</div><div><strong>Your workspace</strong><small>Local prototype</small></div><button class="icon-button" aria-label="Profile options" title="Profile options"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="10" r="1"/><circle cx="10" cy="10" r="1"/><circle cx="16" cy="10" r="1"/></svg></button></div>
+        </div>
+      </aside>
+
+      <main id="main-content" class="main-content">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">✳</span><strong>signback<span>.</span></strong></div>
+          <div class="breadcrumbs"><span>Product team</span><span class="crumb-sep">/</span><strong id="current-page-label">Home</strong></div>
+          <div class="topbar-right"><span class="api-status" id="api-status"><i></i><span>Checking IRIS connection…</span></span><button class="help-button" id="help-button"><span aria-hidden="true">?</span> How it works</button></div>
+        </header>
+
+        <section id="home-page" class="page active" aria-labelledby="welcome-title">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span>YOUR TEAM, IN THE LOOP</p>
+              <h1 id="welcome-title">Clear updates.<br /><em>Shared understanding.</em></h1>
+              <p class="welcome-copy">A place for your signed updates to be heard, checked, and found again.</p>
+            </div>
+            <button id="new-update-button" class="button button-primary button-large"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span>New ASL update</span><kbd>N</kbd></button>
+          </div>
+
+          <div class="hero-card">
+            <div class="hero-copy">
+              <div class="hero-kicker"><span class="live-dot"></span> A SMALL MOMENT, MADE CLEAR</div>
+              <h2>Sign it once.<br /><span>Find it when it matters.</span></h2>
+              <p>Record a short update in ASL. Review the English draft yourself. Share only when it feels right.</p>
+              <button id="hero-start-button" class="button button-light"><span>Start an update</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4l6 6-6 6"/></svg></button>
+              <button id="explore-demo" class="hero-demo-button">Explore a sample receipt →</button>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+              <div class="art-message message-one"><span class="message-avatar avatar-teal">M</span><span class="message-lines"><i></i><i></i></span><span class="message-check">✓</span></div>
+              <div class="art-video"><div class="video-glow"></div><div class="signer-illustration"><div class="signer-hair"></div><div class="signer-head"><div class="signer-eye eye-left"></div><div class="signer-eye eye-right"></div><div class="signer-smile"></div></div><div class="signer-neck"></div><div class="signer-body"></div><div class="signer-arm arm-left"></div><div class="signer-arm arm-right"></div><div class="signer-hand hand-left"></div><div class="signer-hand hand-right"></div></div><div class="video-label"><span class="video-label-dot"></span> ASL update</div><div class="video-play"><svg viewBox="0 0 20 20"><path d="m7 4 9 6-9 6z"/></svg></div></div>
+              <div class="art-receipt"><span class="receipt-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v5h5M9 12h7M9 16h7"/></svg></span><span><b>Team receipt</b><small>Approved by you · just now</small></span><span class="receipt-check">✓</span></div>
+              <div class="art-spark spark-a">✳</div><div class="art-spark spark-b">·</div>
+            </div>
+            <div class="hero-bottom"><span><b>01</b> Sign</span><span class="hero-dash"></span><span><b>02</b> Review</span><span class="hero-dash"></span><span><b>03</b> Share</span><span class="hero-bottom-note">You stay in control at every step.</span></div>
+          </div>
+
+          <div class="section-heading"><div><p class="eyebrow">YOUR TEAM MEMORY</p><h2>Recent receipts</h2></div><button class="text-button" data-page="receipts">View all <span aria-hidden="true">→</span></button></div>
+          <div id="recent-receipts" class="receipt-grid"></div>
+
+          <div class="support-strip"><div class="support-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6zM9 12l2 2 4-4"/></svg></div><div><strong>Your voice, your call.</strong><p>IRIS makes a draft. You decide what leaves this screen.</p></div><button id="privacy-details" class="text-button">Privacy details <span aria-hidden="true">↗</span></button></div>
+        </section>
+
+        <section id="receipts-page" class="page" hidden aria-labelledby="receipts-title">
+          <div class="page-heading"><div><p class="eyebrow">YOUR TEAM MEMORY</p><h1 id="receipts-title">Team receipts</h1><p>Approved updates with their signed source and follow-up.</p></div><button class="button button-primary" id="receipts-new-button"><span aria-hidden="true">＋</span> New update</button></div>
+          <div class="filter-row"><label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="receipt-filter" type="search" placeholder="Search updates, decisions, or project names…" aria-label="Search team receipts" /></label><span id="receipt-total" class="result-total"></span></div>
+          <div id="all-receipts" class="receipt-list"></div>
+        </section>
+
+        <section id="search-page" class="page" hidden aria-labelledby="search-title">
+          <div class="page-heading"><div><p class="eyebrow">FIND THE MOMENT</p><h1 id="search-title">Search your team memory</h1><p>Search approved updates and jump back to the signed source.</p></div></div>
+          <label class="search-field search-field-large"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="global-search" type="search" placeholder="Try “user testing”, “blocker”, or a project name…" aria-label="Search team memory" /></label>
+          <div id="search-results" class="receipt-list search-results"></div>
+        </section>
+
+        <section id="drafts-page" class="page" hidden aria-labelledby="drafts-title">
+          <div class="page-heading"><div><p class="eyebrow">ONLY YOU CAN SEE THESE</p><h1 id="drafts-title">My updates</h1><p>Drafts remain private until you approve them.</p></div><button class="button button-primary" id="drafts-new-button"><span aria-hidden="true">＋</span> New update</button></div>
+          <div class="empty-card"><div class="empty-illustration"><span>✳</span></div><h2>Your private space</h2><p>As you create updates, drafts will stay here until you choose to approve and share them.</p><button class="button button-outline" id="drafts-start-button">Start an ASL update <span aria-hidden="true">→</span></button></div>
+        </section>
+
+        <section id="update-page" class="page flow-page" hidden aria-labelledby="flow-title">
+          <div class="flow-top"><button class="back-button" id="back-home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m6 6-6-6 6-6"/></svg>Back to workspace</button><span class="draft-private"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2"/></svg>Private until you approve</span></div>
+          <div class="flow-heading"><div><p class="eyebrow">A NOTE IN YOUR LANGUAGE</p><h1 id="flow-title">Let’s share an update.</h1><p>Start with the update you want your team to know.</p></div><div class="stepper" aria-label="Update steps"><div class="step is-current" data-step-indicator="1"><span>1</span><b>Record</b></div><i></i><div class="step" data-step-indicator="2"><span>2</span><b>Review</b></div><i></i><div class="step" data-step-indicator="3"><span>3</span><b>Share</b></div></div></div>
+
+          <div id="record-panel" class="flow-panel">
+            <div class="record-layout">
+              <div class="record-stage" id="record-stage">
+                <video id="camera-preview" class="camera-preview" autoplay muted playsinline hidden></video>
+                <video id="clip-preview" class="camera-preview" controls playsinline hidden></video>
+                <div id="record-placeholder" class="record-placeholder"><div class="placeholder-orb"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="11" width="27" height="26" rx="6"/><path d="m32 19 11-6v22l-11-6"/></svg></div><h2>Your signed update starts here</h2><p>Use your normal signing style. Keep your face and hands in view.</p><div class="camera-actions"><button class="button button-light" id="enable-camera"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="12" height="10" rx="2"/><path d="m14 8 4-2v8l-4-2"/></svg>Use camera</button><button class="button button-ghost-light" id="choose-video">Upload a video</button></div><input id="video-file" type="file" accept="video/*" hidden /></div>
+                <div class="recording-indicator" id="recording-indicator" hidden><i></i><span>Recording</span><time id="record-timer">00:00</time></div>
+                <div class="stage-caption"><span class="stage-caption-dot"></span><span id="stage-caption-text">This clip stays private until you approve it.</span></div>
+              </div>
+              <aside class="record-guidance"><div class="guidance-top"><span class="guidance-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6zM9 12l2 2 4-4"/></svg></span><span class="guidance-label">A little guidance</span></div><h3>Sign naturally.</h3><p>IRIS works best with conversational ASL at your normal pace. No need to slow down or change your style.</p><div class="guidance-divider"></div><ul><li><span>01</span><p>Choose a quiet, well-lit spot</p></li><li><span>02</span><p>Use landscape framing if possible</p></li><li><span>03</span><p>One or two sentences is a great start</p></li></ul><div class="guidance-footer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 3 5v5c0 4.3 3 7.2 7 8.5 4-1.3 7-4.2 7-8.5V5zM7.5 10l1.7 1.7 3.4-3.4"/></svg><span>You approve every word before it’s shared.</span></div></aside>
+            </div>
+            <div class="record-bottom"><div class="update-type"><label for="update-type">What kind of update is this?</label><select id="update-type"><option value="Update">Team update</option><option value="Decision">Decision</option><option value="Question">Question</option><option value="Tip">Reusable tip</option></select></div><div class="record-bottom-actions"><span class="video-meta" id="video-meta">No clip selected</span><button class="button button-record" id="record-button" disabled><span class="record-dot"></span> Start recording</button><button class="button button-stop" id="stop-recording" hidden><span class="stop-square"></span> Finish recording</button><button class="button button-primary" id="translate-button" disabled>Continue to review <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-6-6 6 6-6 6"/></svg></button></div></div>
+            <div class="manual-option"><span>Want to explore without an API key? Record or upload your clip, then write the English draft yourself.</span><button id="manual-draft-button" class="text-button" disabled>Write draft manually →</button></div>
+            <div id="translation-progress" class="translation-progress" hidden aria-live="polite"><div class="progress-spinner"></div><div><strong id="progress-title">Preparing your update…</strong><p id="progress-copy">The original stays in your browser while IRIS processes a temporary copy.</p></div><span class="progress-model">IRIS 5 · Glance</span></div>
+          </div>
+
+          <div id="review-panel" class="flow-panel" hidden>
+            <div class="review-layout"><div class="review-source"><div class="panel-topline"><span class="panel-eyebrow">YOUR SIGNED SOURCE</span><span class="source-badge"><i></i> Private</span></div><div class="review-video-wrap"><video id="review-video" controls playsinline></video><div id="review-video-empty" class="review-video-empty" hidden><span>▶</span><p>Source video preview</p></div></div><div class="source-caption"><span class="source-play-icon">▶</span><span><strong id="source-file-name">Your signed update</strong><small id="source-file-duration">Original video stays with this receipt</small></span><button id="play-source" class="icon-button" aria-label="Play source video"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg></button></div><div class="review-context"><label for="context-hint">Add context for the team <span>OPTIONAL</span></label><input id="context-hint" maxlength="90" placeholder="Project, feature, or milestone name" /></div></div>
+              <div class="review-editor"><div class="panel-topline"><span class="panel-eyebrow">YOUR REVIEW</span><span class="draft-pill"><span>✳</span> AI DRAFT · IRIS 5</span></div><h2>Check the meaning.</h2><p class="review-intro">This is a draft of your update. Edit anything that doesn’t sound right.</p><div id="segment-review" class="segment-review" hidden></div><label class="sr-only" for="translation-editor">Edit the English draft</label><textarea id="translation-editor" class="translation-editor" rows="5" placeholder="Your IRIS translation will appear here…"></textarea><div class="editor-foot"><span id="edit-status"><i></i> Your edits are private</span><span id="char-count">0 characters</span></div><div id="review-cue" class="review-cue" hidden><span>↗</span><span>A phrase may need a closer look. You decide what to change.</span></div><div class="review-actions"><button class="button button-outline" id="back-to-record">Back to video</button><button class="button button-primary" id="go-to-share" disabled>Approve draft <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-6-6 6 6-6 6"/></svg></button></div><p class="approval-note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 3 5v5c0 4.3 3 7.2 7 8.5 4-1.3 7-4.2 7-8.5V5zM7.5 10l1.7 1.7 3.4-3.4"/></svg> Nothing is shared until you approve it.</p></div></div>
+          </div>
+
+          <div id="share-panel" class="flow-panel share-panel" hidden>
+            <div class="share-summary"><div class="share-check"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></div><p class="eyebrow">ONE LAST LOOK</p><h2>Your update, your call.</h2><p>Approve this version to save it in this browser’s team memory.</p><div class="share-preview"><span class="preview-tag" id="share-type-tag">TEAM UPDATE</span><p id="share-preview-text"></p><div class="preview-source"><span class="preview-video-icon">▶</span><span><strong>Signed source attached</strong><small>Your approved text and source stay in this browser</small></span><span class="preview-lock">⌑</span></div></div><div class="share-checkline"><span class="checkbox-visual">✓</span><span>I’ve reviewed this English draft and approve saving it with its signed source.</span></div><div class="share-actions"><button class="button button-outline" id="back-to-review">Keep editing</button><button class="button button-primary button-large" id="publish-receipt">Approve & save <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4L16 6"/></svg></button></div><p class="share-footnote">Your signed video remains attached as the original source.</p></div>
+            <aside class="share-side-note"><span class="side-note-icon">✳</span><h3>What your team receives</h3><ul><li>Your approved update</li><li>The original signed video</li><li>A space to ask for clarification</li><li>A searchable team receipt</li></ul><div class="note-divider"></div><p>IRIS created a draft. <strong>You give it meaning.</strong></p></aside>
+          </div>
+        </section>
+
+        <section id="receipt-detail-page" class="page" hidden aria-labelledby="detail-title">
+          <div class="flow-top"><button class="back-button" id="receipt-back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m6 6-6-6 6-6"/></svg>Back to receipts</button><span id="detail-status-badge" class="status-badge"></span></div>
+          <div class="detail-header"><div><p class="eyebrow" id="detail-type">TEAM UPDATE</p><h1 id="detail-title">Receipt</h1><p id="detail-meta"></p></div><button class="button button-quiet" id="delete-receipt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M8 5V3h4v2m3 0-1 12H6L5 5m3 3v6m4-6v6"/></svg>Delete receipt</button></div>
+          <div class="detail-grid"><div class="detail-main"><article class="detail-card source-detail"><div class="detail-card-header"><div><p class="panel-eyebrow">THE SIGNED SOURCE</p><h2>Original update</h2></div><span class="source-badge"><i></i> Original</span></div><video id="detail-video" controls playsinline></video><div id="detail-no-video" class="detail-no-video" hidden><span>▶</span><p>Source video was not saved with this receipt.</p></div><div class="detail-translation"><p class="panel-eyebrow">APPROVED ENGLISH</p><p id="detail-approved-text"></p></div></article><article class="detail-card action-detail" id="decision-card" hidden><div class="detail-card-header"><div><p class="panel-eyebrow">CONFIRMED NEXT STEP</p><h2>Team follow-up</h2></div><span class="confirmed-badge">✓ Confirmed by signer</span></div><div class="decision-content"><span class="decision-icon">↗</span><span id="detail-action-text"></span></div></article><article class="detail-card clarification-card"><div class="detail-card-header"><div><p class="panel-eyebrow">KEEP THE LOOP OPEN</p><h2>Clarification</h2></div><span id="clarification-status" class="clarification-status"></span></div><div id="clarification-thread" class="clarification-thread"></div><form id="clarification-form" class="clarification-form"><label class="sr-only" for="clarification-input">Ask the signer for clarification</label><input id="clarification-input" maxlength="300" placeholder="Ask a question about this update…" required /><button type="submit" class="button button-small button-dark">Send question <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-6-6 6 6-6 6"/></svg></button></form></article></div>
+            <aside class="detail-side"><div class="detail-card receipt-meta-card"><p class="panel-eyebrow">TEAM RECEIPT</p><div class="receipt-meta-row"><span class="meta-symbol">◷</span><span><small>Shared</small><strong id="detail-date"></strong></span></div><div class="receipt-meta-row"><span class="meta-symbol">◉</span><span><small>Update type</small><strong id="detail-kind"></strong></span></div><div class="receipt-meta-row"><span class="meta-symbol">♙</span><span><small>Approved by</small><strong id="detail-approved-by">You</strong></span></div><div class="meta-divider"></div><div class="receipt-privacy"><span>⌑</span><p>Your approved note is stored in this browser’s local workspace.</p></div></div><div class="detail-card source-link-card"><span class="source-link-icon">↗</span><div><strong>Source stays close.</strong><p>Return to the signed video whenever you need the original context.</p></div></div></aside></div>
+        </section>
+
+        <footer class="app-footer"><span>SignBack <span>·</span> A clearer way to keep the team in the loop.</span><span class="footer-privacy"><i></i> Private by default</span></footer>
+      </main>
+    </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <dialog id="help-dialog" class="help-dialog"><div class="dialog-top"><div class="dialog-symbol">✳</div><button class="icon-button" id="close-help" aria-label="Close dialog">×</button></div><p class="eyebrow">HOW SIGNBACK WORKS</p><h2>Sign in your language.<br /><em>Share on your terms.</em></h2><ol><li><b>Record</b><span>Share a short ASL update in your normal signing style.</span></li><li><b>Review</b><span>IRIS 5 drafts English. You can edit every word.</span></li><li><b>Share</b><span>Your approved note becomes a receipt with the original source attached.</span></li></ol><p class="dialog-note">This prototype is for low-stakes team updates. It does not replace qualified interpreters.</p><button class="button button-primary dialog-done" id="help-done">Got it</button></dialog>
+  </body>
+</html>
