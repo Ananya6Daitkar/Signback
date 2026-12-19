@@ -98,7 +98,7 @@ Open **http://127.0.0.1:8000**. Keep `.env` private; it is excluded from Git and
 
 The included `render.yaml` creates a Python web service on Render's Free plan. Connect this repository in the Render dashboard and choose **New → Blueprint**. During creation, enter `SIGN_SPEAK_API_KEY` as a private environment value. Give judges the resulting HTTPS URL. Never paste the API key in the submission form. The public demo accepts videos up to 20 MB and at most 12 translation jobs per hour per running server process. When Sign-Speak returns HTTP 402 for exhausted free credit, the running server stops accepting translation uploads and displays a clear status. Render restarts clear this local flag, but Sign-Speak continues to enforce its credit balance. These controls reduce accidental credit use but cannot prevent abuse across free-service restarts; monitor remaining API credit during judging.
 
-Render's free service may sleep after 15 minutes idle and take about a minute to wake. Its filesystem is ephemeral, so shared understanding checks stored on the server disappear after a restart or sleep. Browser receipts remain on the same judge's device. Judges should create a fresh teammate invitation for each test session. Confirm the URL, password, API credits, and a complete ASL upload flow still work through January 5, 2027 before submitting.
+The live judge demo is [signback-iris5.onrender.com](https://signback-iris5.onrender.com/). Render's free service may sleep after 15 minutes idle and take about a minute to wake. Its filesystem is ephemeral, so shared understanding checks stored on the server disappear after a restart or sleep. Browser receipts remain on the same judge's device. Judges should create a fresh teammate invitation for each test session. Confirm the URL, API credits, and a complete ASL upload flow still work through January 5, 2027 before submitting.
 
 ### Try a real IRIS 5 result
 
@@ -112,7 +112,7 @@ If IRIS finishes with no text, the app reports that explicitly and lets you retr
 
 ## Evidence and code map
 
-- [Live API test record](LIVE_API_TEST.md): a real IRIS 5 Glance job completed on December 19, 2026 with English text and timed segments; an earlier polling-path error was fixed.
+- [Live API test record](LIVE_API_TEST.md): a real IRIS 5 Glance job completed on December 19, 2026 with English text and timed segments; a hosted MP4 upload returned text and eight timed segments.
 - [API proxy and job handling](server.py): upload, status polling, response handling, and remote file deletion.
 - [Signer review UI](index.html), [studio logic](studio.js), and [understanding check](meaning.js).
 - [Teammate view](teammate.html) and [local loop store](loop_store.py).

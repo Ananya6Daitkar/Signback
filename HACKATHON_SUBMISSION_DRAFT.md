@@ -1,6 +1,6 @@
 # SignBack — hackathon submission draft
 
-**Status:** Core prototype tested. Do not submit until a judge-accessible build is available through January 5, 2027 and the demo video is uploaded. The entry cannot be edited after submission.
+**Status:** The passwordless Render build is live and a hosted IRIS 5 upload was verified on December 19, 2026. Confirm that the Vimeo video is accessible, under three minutes, and shows the working app before submitting. Keep the app and API credit available through January 5, 2027. The entry cannot be edited after submission.
 
 ## Project name *
 
@@ -16,19 +16,17 @@ Team updates often move through English text and fast meetings. A Deaf teammate 
 
 ## Which parts are new? *
 
-The concept research began before the submission period; the working SignBack prototype and Sign-Speak integration were built during it. New code includes browser video capture/upload, a server-side Sign-Speak proxy that protects the API key, asynchronous IRIS 5 job polling, signer review and approval, local receipts with signed-source playback and search, and a separate teammate invitation view. The signer records the intended action, owner, timing and source moment; the teammate restates it; and the signer clarifies or confirms. The loop records revisions. The signer visual and starter text are labeled examples. Real user accounts and public hosting are not yet implemented.
+The concept research began before the submission period; the working SignBack prototype and Sign-Speak integration were built during it. New code includes browser video capture/upload, a server-side Sign-Speak proxy that protects the API key, asynchronous IRIS 5 job polling, signer review and approval, local receipts with signed-source playback and search, and a separate teammate invitation view. The signer records the intended action, owner, timing and source moment; the teammate restates it; and the signer clarifies or confirms. The loop records revisions. The signer visual and starter text are labeled examples. The public judge demo is on Render; it does not have individual user accounts.
 
 ## Working prototype *
 
-**PENDING — insert a live judge link or accessible repository/test build before submission.** A localhost preview cannot be used by judges on another computer.
-
-Proposed text after deployment: `Open [PUBLIC_APP_URL]. The app is free for judges and will remain available through January 5, 2027. Select New ASL update, record or upload a consented ASL clip, review the IRIS 5 draft, approve it, then use the understanding check to restate, correct, and confirm the action. No judge API key is needed. Technical setup and source: [REPOSITORY_URL].`
-
-If submitting an install build instead, include exact install commands, a free way for judges to use the API, and access that remains valid through January 5. A localhost URL alone is not a submission link.
+Open https://signback-iris5.onrender.com/. It is free and needs no judge account, password, or API key. Upload a consented ASL clip, review the IRIS 5 draft, approve it, and create a teammate invitation to restate, clarify, and confirm the action. The free host may take about a minute to wake after inactivity. Source and test clip: https://github.com/Ananya6Daitkar/Signback. Keep access available through January 5, 2027, subject to remaining free API credit.
 
 ## Demo video *
 
-**PENDING — insert a public or unlisted YouTube/Vimeo URL, no longer than 3 minutes.** Use a real, consented ASL clip that demonstrates the work update; label any illustrative footage. Avoid relying on the alphabet test clip for the final product story.
+https://vimeo.com/1256713299
+
+Verify that this video is public or unlisted, no longer than three minutes, shows the working app, and uses only authorized footage and audio before submitting.
 
 ### Three-minute demo script
 
@@ -40,13 +38,13 @@ If submitting an install build instead, include exact install commands, a free w
 
 ## How is Sign-Speak's technology integrated? *
 
-SignBack sends a consented ASL video from the browser to a local Python server, keeping the secret API key out of client code. The server uploads it to `POST /v1/files`, polls `GET /v1/files/{id}` until ready, submits `POST /v1/sign/translations` with `model: iris.5.glance` and the file ID, then polls `GET /v1/sign/translations/{id}`. It returns IRIS text and timed segments for signer review, and requests deletion of the temporary remote file afterward. The signer approves the English; SignBack's two-view understanding check records a teammate restatement, correction, and confirmation. A real IRIS 5 test completed with seven timed segments on December 19.
+SignBack sends a consented ASL video from the browser to a Python server, keeping the secret API key out of client code. The server uploads it to `POST /v1/files`, polls `GET /v1/files/{id}` until ready, submits `POST /v1/sign/translations` with `model: iris.5.glance` and the file ID, then polls `GET /v1/sign/translations/{id}`. It returns IRIS text and timed segments for signer review, and requests deletion of the temporary remote file afterward. The signer approves the English; SignBack's two-view understanding check records a teammate restatement, correction, and confirmation. A hosted IRIS 5 test completed with eight timed segments on December 19.
 
 ## Technical verification *
 
 **Repository for technical verification:** https://github.com/Ananya6Daitkar/Signback
 
-Proposed text: `Source and setup: https://github.com/Ananya6Daitkar/Signback. server.py implements Sign-Speak file upload, asynchronous translation polling, error handling, and remote-file deletion. index.html/studio.js/meaning.js implements signer review and the understanding check; teammate.html/teammate.js implements a separate recipient view; loop_store.py persists the exchange. The API key is loaded from a private .env file and never sent to the browser. A real IRIS 5 Glance job completed on December 19 with text and seven timed segments. See LIVE_API_TEST.md.`
+Proposed text: `Live app: https://signback-iris5.onrender.com/. Source: https://github.com/Ananya6Daitkar/Signback. server.py handles Sign-Speak file upload, asynchronous IRIS 5 polling, errors, and remote-file deletion. studio.js and meaning.js implement signer review; teammate.js and loop_store.py implement restatement and confirmation. The API key stays server-side. A hosted sample upload completed on December 19 with English text and eight timed segments. See LIVE_API_TEST.md.`
 
 ## Code repository link
 
@@ -65,6 +63,6 @@ Never commit `.env` or the API key.
 ## Before submitting
 
 1. Use a real, authorized ASL work-update clip; obtain permission to show the signer in the demo.
-2. Provide a judge-accessible build or install package that uses the API through January 5, 2027.
-3. Publish the demo video and technical verification link.
+2. Keep the judge-accessible Render build and remaining API credit available through January 5, 2027.
+3. Verify the Vimeo video's duration, accessibility, rights, and working-app footage.
 4. Review every statement against the final build. Registration, acceptance of terms, and final submission are for the entrant to complete.
