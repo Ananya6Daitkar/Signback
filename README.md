@@ -68,7 +68,7 @@ sequenceDiagram
     actor Maya as Maya (signer)
     participant App as SignBack
     actor Jordan as Jordan (teammate)
-    Maya->>App: Upload ASL clip; review IRIS draft
+    Maya->>App: Upload ASL clip and review IRIS draft
     Maya->>App: Approve English and define intended action
     App->>Jordan: Private teammate invitation
     Jordan->>App: Restate action, owner, timing
