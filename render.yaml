@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: signback-iris5
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python3 server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PUBLIC_DEPLOYMENT
+        value: "1"
+      - key: SIGN_SPEAK_API_KEY
+        sync: false
+      - key: SIGNBACK_JUDGE_PASSWORD
+        sync: false

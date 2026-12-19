@@ -58,7 +58,7 @@ flowchart LR
     G <--> H["Teammate view"]
 ```
 
-The server keeps `SIGN_SPEAK_API_KEY` out of browser code, handles asynchronous IRIS jobs, and requests deletion of the temporary remote input file after processing. The teammate link is a local capability link: its token is held in the URL fragment and sent to the server in an authorization header. **This is a localhost prototype, not a public multi-user deployment.**
+The server keeps `SIGN_SPEAK_API_KEY` out of browser code, handles asynchronous IRIS jobs, and requests deletion of the temporary remote input file after processing. The teammate link is a local capability link: its token is held in the URL fragment and sent to the server in an authorization header. Public deployment uses a judge password; the prototype still has temporary server storage rather than user accounts or durable multi-user storage.
 
 <details>
 <summary><strong>Open the step-by-step confirmation sequence</strong></summary>
@@ -94,6 +94,12 @@ python3 server.py
 
 Open **http://127.0.0.1:8000**. Keep `.env` private; it is excluded from Git and is not served by the app. Restart the server after changing the key.
 
+## Free judge deployment
+
+The included `render.yaml` creates a Python web service on Render's Free plan. Connect this repository in the Render dashboard and choose **New → Blueprint**. During creation, enter `SIGN_SPEAK_API_KEY` and a long, unique `SIGNBACK_JUDGE_PASSWORD` as private environment values. Give judges the resulting HTTPS URL and judge password in the prototype field. Never paste the API key there. The app refuses to bind publicly without a judge password; the health endpoint remains public for Render's checks.
+
+Render's free service may sleep after 15 minutes idle and take about a minute to wake. Its filesystem is ephemeral, so shared understanding checks stored on the server disappear after a restart or sleep. Browser receipts remain on the same judge's device. Judges should create a fresh teammate invitation for each test session. Confirm the URL, password, API credits, and a complete ASL upload flow still work through January 5, 2027 before submitting.
+
 ### Try a real IRIS 5 result
 
 1. Click **Upload ASL video**. Use an authorized ASL clip or the included [licensed MOV test clip](samples/asl-demo-travis-dougherty.mov). The MOV returned English and seven timed segments in our end-to-end test. An [MP4 transcode](samples/asl-demo-test.mp4) is provided for easier browser playback.
@@ -117,7 +123,7 @@ If IRIS finishes with no text, the app reports that explicitly and lets you retr
 - Use clips only with the signer's consent or another valid authorization. The test clip's creator and CC BY-SA 3.0 license are listed in [sample attribution](samples/ATTRIBUTION.md).
 - Original clips and approved receipts are stored in that browser's IndexedDB. The local server stores approved English and the understanding exchange in ignored `data/loops/`; it does not store the original clip there.
 - The interface uses labeled forms, keyboard-accessible controls, visible status messages, editable English, and signed-source playback. The sample portrait and example teammate presence are illustrative.
-- This prototype has no user accounts, production access controls, or public hosting. Do not expose the local server to the internet without authentication, secure transport, retention controls, and a privacy review.
+- The public demo uses a shared judge password, not individual user accounts. Do not use it with sensitive workplace updates or treat its temporary server storage as production-grade retention.
 - It is designed for low-stakes ASL-to-English workplace updates. It is not a substitute for qualified interpreters in medical, legal, emergency, financial, or other high-stakes settings.
 
 The integration follows Sign-Speak's [API quickstart](https://docs.sign-speak.com/quickstart). The product hypothesis and inspirations are documented in [PRODUCT_USP.md](PRODUCT_USP.md).

@@ -1,13 +1,14 @@
-"""Local SignBack prototype server and Sign-Speak API proxy.
+"""SignBack prototype server and Sign-Speak API proxy.
 
-Run with SIGN_SPEAK_API_KEY in .env or the environment. The browser never receives
-the secret. This prototype binds to localhost and stores receipts in browser
-IndexedDB; do not expose it publicly without authentication and a privacy review.
+The browser never receives the API key. Public binding requires a judge password.
+Browser receipts persist locally; shared loops use temporary server storage.
 """
 
 from __future__ import annotations
 
 import json
+import hashlib
+import hmac
 import mimetypes
 import os
 import re
@@ -15,6 +16,7 @@ import ssl
 import threading
 import time
 import uuid
+from http.cookies import SimpleCookie
 import loop_store
 from concurrent.futures import ThreadPoolExecutor
 from email import policy
@@ -22,7 +24,7 @@ from email.parser import BytesParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 from urllib.request import Request, urlopen
 
 try:
@@ -51,7 +53,7 @@ def load_local_env() -> None:
             continue
         name, value = line.split("=", 1)
         name = name.strip()
-        if name not in {"SIGN_SPEAK_API_KEY", "PORT"}:
+        if name not in {"SIGN_SPEAK_API_KEY", "SIGNBACK_JUDGE_PASSWORD", "PORT", "HOST"}:
             continue
         value = value.strip().strip('"').strip("'")
         if value:
@@ -261,8 +263,74 @@ class SignBackHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(encoded)
 
+    def expected_session(self) -> str:
+        password = os.getenv("SIGNBACK_JUDGE_PASSWORD", "")
+        return hmac.new(password.encode(), b"signback-judge-session-v1", hashlib.sha256).hexdigest()
+
+    def has_access(self) -> bool:
+        if not os.getenv("SIGNBACK_JUDGE_PASSWORD"):
+            return True
+        try:
+            cookies = SimpleCookie()
+            cookies.load(self.headers.get("Cookie", ""))
+            session = cookies.get("signback_session")
+            return bool(session and hmac.compare_digest(session.value, self.expected_session()))
+        except Exception:
+            return False
+
+    def login_page(self, failed: bool = False) -> None:
+        message = '<p class="error">That password did not match. Please try again.</p>' if failed else ''
+        body = ('''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignBack · Judge access</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101c2a;color:#f9f7f2;font:18px system-ui,sans-serif}main{width:min(430px,calc(100% - 48px));padding:40px;border-radius:24px;background:#203445;box-shadow:0 18px 60px #0005}h1{font-size:34px;margin:0 0 12px}p{line-height:1.5}label{display:block;margin:28px 0 8px}input{box-sizing:border-box;width:100%;padding:14px;border-radius:10px;border:2px solid #accbc9;font:inherit}button{margin-top:18px;width:100%;padding:14px;border:0;border-radius:10px;background:#bce4da;color:#102624;font:700 18px system-ui;cursor:pointer}.error{color:#ffb3a8}</style>
+<main><h1>SignBack</h1><p>Enter the judge access password to try the ASL update demo.</p>''' + message + '''<form method="post" action="/login"><label for="password">Judge access password</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus><input id="next" name="next" type="hidden"><button type="submit">Open demo</button></form></main><script>document.getElementById('next').value=location.pathname+location.search+location.hash</script></html>''').encode("utf-8")
+        self.send_response(401 if failed else 200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def login(self) -> None:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length < 1 or length > 4096:
+                raise ValueError("Invalid login request")
+            fields = parse_qs(self.rfile.read(length).decode("utf-8"), keep_blank_values=True)
+            supplied = fields.get("password", [""])[0]
+            expected = os.getenv("SIGNBACK_JUDGE_PASSWORD", "")
+            if not expected or not hmac.compare_digest(supplied, expected):
+                self.login_page(failed=True)
+                return
+            destination = fields.get("next", ["/"])[0]
+            if not destination.startswith("/") or destination.startswith("//") or "\r" in destination or "\n" in destination:
+                destination = "/"
+            self.send_response(303)
+            self.send_header("Location", destination)
+            cookie = f"signback_session={self.expected_session()}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200"
+            if os.getenv("PUBLIC_DEPLOYMENT") == "1":
+                cookie += "; Secure"
+            self.send_header("Set-Cookie", cookie)
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+        except (ValueError, UnicodeDecodeError):
+            self.send_json(400, {"error": "Invalid login request."})
+
     def do_GET(self) -> None:
         path = urlparse(self.path).path
+        if path == "/api/health":
+            self.send_json(200, {"ok": True})
+            return
+        if path == "/login":
+            self.login_page()
+            return
+        if not self.has_access():
+            if path.startswith("/api/"):
+                self.send_json(401, {"error": "Judge access is required. Reload the page to sign in."})
+            else:
+                self.login_page()
+            return
         if path == "/api/status":
             self.send_json(200, {"api_configured": bool(os.getenv("SIGN_SPEAK_API_KEY", "").strip())})
             return
@@ -290,6 +358,12 @@ class SignBackHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
+        if path == "/login":
+            self.login()
+            return
+        if not self.has_access():
+            self.send_json(401, {"error": "Judge access is required. Reload the page to sign in."})
+            return
         if path == "/api/loops" or re.fullmatch(r"/api/loops/[0-9a-f]{32}/(restatement|clarification|confirm)", path):
             try:
                 length = int(self.headers.get("Content-Length", "0"))
@@ -393,8 +467,11 @@ class SignBackHandler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     load_local_env()
     port = int(os.getenv("PORT", "8000"))
-    server = ThreadingHTTPServer(("127.0.0.1", port), SignBackHandler)
-    print(f"SignBack is running at http://127.0.0.1:{port}")
+    host = os.getenv("HOST", "127.0.0.1")
+    if host not in {"127.0.0.1", "localhost", "::1"} and not os.getenv("SIGNBACK_JUDGE_PASSWORD"):
+        raise SystemExit("Public deployment requires SIGNBACK_JUDGE_PASSWORD.")
+    server = ThreadingHTTPServer((host, port), SignBackHandler)
+    print(f"SignBack is listening on {host}:{port}")
     print("IRIS API key:", "configured" if os.getenv("SIGN_SPEAK_API_KEY", "").strip() else "not configured")
     try:
         server.serve_forever()
