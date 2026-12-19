@@ -16,6 +16,7 @@ import ssl
 import threading
 import time
 import uuid
+from collections import deque
 from http.cookies import SimpleCookie
 import loop_store
 from concurrent.futures import ThreadPoolExecutor
@@ -36,7 +37,10 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent
 API_ROOT = "https://api.sign-speak.com/v1"
 PUBLIC_FILES = {"index.html", "workspace.html", "teammate.html", "teammate.js", "styles.css", "studio.css", "app.js", "studio.js", "meaning.js", "signer-sample.png"}
-MAX_UPLOAD_BYTES = 100 * 1024 * 1024
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+PUBLIC_UPLOADS_PER_HOUR = 12
+UPLOAD_TIMES: deque[float] = deque()
+UPLOAD_LOCK = threading.Lock()
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
 POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="signback-iris")
@@ -239,6 +243,14 @@ def update_job(job_id: str, **changes) -> None:
 
 
 def create_job(filename: str, mime_type: str, video: bytes, hint: str) -> str:
+    if os.getenv("PUBLIC_DEPLOYMENT") == "1":
+        now = time.monotonic()
+        with UPLOAD_LOCK:
+            while UPLOAD_TIMES and now - UPLOAD_TIMES[0] >= 3600:
+                UPLOAD_TIMES.popleft()
+            if len(UPLOAD_TIMES) >= PUBLIC_UPLOADS_PER_HOUR:
+                raise ApiFailure("The public demo has reached its hourly translation limit. Please try later.", 429)
+            UPLOAD_TIMES.append(now)
     job_id = uuid.uuid4().hex
     with JOBS_LOCK:
         JOBS[job_id] = {"id": job_id, "status": "queued", "message": "Your update is in the queue."}
@@ -398,7 +410,7 @@ class SignBackHandler(BaseHTTPRequestHandler):
             self.send_json(400, {"error": "Invalid upload size."})
             return
         if length <= 0 or length > MAX_UPLOAD_BYTES + 2_000_000:
-            self.send_json(413, {"error": "Choose a video smaller than 100 MB."})
+            self.send_json(413, {"error": "Choose a video smaller than 20 MB."})
             return
         content_type = self.headers.get("Content-Type", "")
         if not content_type.startswith("multipart/form-data"):
@@ -424,7 +436,7 @@ class SignBackHandler(BaseHTTPRequestHandler):
             if not video:
                 raise ValueError("No video file was included.")
             if len(video) > MAX_UPLOAD_BYTES:
-                raise ValueError("Choose a video smaller than 100 MB.")
+                raise ValueError("Choose a video smaller than 20 MB.")
             if not mime_type.startswith("video/"):
                 raise ValueError("Choose a video file.")
             model = fields.get("model", "iris.5.glance")
@@ -432,6 +444,8 @@ class SignBackHandler(BaseHTTPRequestHandler):
                 raise ValueError("This prototype is configured for IRIS 5 Glance.")
             job_id = create_job(filename, mime_type, video, fields.get("hint", "").strip())
             self.send_json(202, {"id": job_id, "status": "queued"})
+        except ApiFailure as error:
+            self.send_json(error.status, {"error": str(error)})
         except (ValueError, TypeError) as error:
             self.send_json(400, {"error": str(error)})
         except Exception:
@@ -468,8 +482,6 @@ if __name__ == "__main__":
     load_local_env()
     port = int(os.getenv("PORT", "8000"))
     host = os.getenv("HOST", "127.0.0.1")
-    if host not in {"127.0.0.1", "localhost", "::1"} and not os.getenv("SIGNBACK_JUDGE_PASSWORD"):
-        raise SystemExit("Public deployment requires SIGNBACK_JUDGE_PASSWORD.")
     server = ThreadingHTTPServer((host, port), SignBackHandler)
     print(f"SignBack is listening on {host}:{port}")
     print("IRIS API key:", "configured" if os.getenv("SIGN_SPEAK_API_KEY", "").strip() else "not configured")

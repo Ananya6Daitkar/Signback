@@ -13,5 +13,3 @@ services:
         value: "1"
       - key: SIGN_SPEAK_API_KEY
         sync: false
-      - key: SIGNBACK_JUDGE_PASSWORD
-        sync: false
