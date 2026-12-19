@@ -48,17 +48,14 @@ Text differences are **review cues**, not a machine judgment of ASL meaning. The
 
 ```mermaid
 flowchart LR
-    A[ASL video in signer browser] --> B[Python server: server.py]
-    B -->|POST /v1/files| C[Sign-Speak API]
-    B -->|GET /v1/files/id| C
-    B -->|POST /v1/sign/translations: iris.5.glance| C
-    B -->|GET /v1/sign/translations/id| C
-    C -->|English and timed segments| B
-    B --> D[Signer review: index.html + studio.js]
-    D --> E[(Browser IndexedDB: receipt + source clip)]
-    D --> F[Understanding check: meaning.js]
-    F --> G[(Local loop store: loop_store.py)]
-    G <--> H[Teammate view: teammate.html + teammate.js]
+    A["ASL video in signer browser"] --> B["SignBack Python server"]
+    B -->|"Upload and poll"| C["Sign-Speak IRIS 5 API"]
+    C -->|"English and timed segments"| B
+    B --> D["Signer reviews and approves"]
+    D --> E["Browser receipt and signed source"]
+    D --> F["Understanding check"]
+    F <--> G["Local exchange store"]
+    G <--> H["Teammate view"]
 ```
 
 The server keeps `SIGN_SPEAK_API_KEY` out of browser code, handles asynchronous IRIS jobs, and requests deletion of the temporary remote input file after processing. The teammate link is a local capability link: its token is held in the URL fragment and sent to the server in an authorization header. **This is a localhost prototype, not a public multi-user deployment.**
