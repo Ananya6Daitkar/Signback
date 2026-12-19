@@ -43,6 +43,7 @@ UPLOAD_TIMES: deque[float] = deque()
 UPLOAD_LOCK = threading.Lock()
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
+CREDITS_EXHAUSTED = threading.Event()
 POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="signback-iris")
 
 
@@ -72,6 +73,8 @@ class ApiFailure(Exception):
 
 def api_request(method: str, path_or_url: str, *, body: bytes | None = None,
                 content_type: str | None = None) -> tuple[int, dict, dict[str, str]]:
+    if CREDITS_EXHAUSTED.is_set() and method != "DELETE":
+        raise ApiFailure("Sign-Speak free API credits are exhausted. Translation is paused.", 402)
     key = os.getenv("SIGN_SPEAK_API_KEY", "").strip()
     if not key:
         raise ApiFailure("Add SIGN_SPEAK_API_KEY to .env, then restart SignBack.", 503)
@@ -95,6 +98,9 @@ def api_request(method: str, path_or_url: str, *, body: bytes | None = None,
             parsed_body = json.loads(raw.decode("utf-8")) if raw else {}
             return response.status, parsed_body, dict(response.headers.items())
     except HTTPError as error:
+        if error.code == 402:
+            CREDITS_EXHAUSTED.set()
+            raise ApiFailure("Sign-Speak free API credits are exhausted. Translation is paused.", 402)
         raw = error.read()
         try:
             detail = json.loads(raw.decode("utf-8")) if raw else {}
@@ -243,6 +249,8 @@ def update_job(job_id: str, **changes) -> None:
 
 
 def create_job(filename: str, mime_type: str, video: bytes, hint: str) -> str:
+    if CREDITS_EXHAUSTED.is_set():
+        raise ApiFailure("Sign-Speak free API credits are exhausted. Translation is paused.", 402)
     if os.getenv("PUBLIC_DEPLOYMENT") == "1":
         now = time.monotonic()
         with UPLOAD_LOCK:
@@ -344,7 +352,8 @@ class SignBackHandler(BaseHTTPRequestHandler):
                 self.login_page()
             return
         if path == "/api/status":
-            self.send_json(200, {"api_configured": bool(os.getenv("SIGN_SPEAK_API_KEY", "").strip())})
+            self.send_json(200, {"api_configured": bool(os.getenv("SIGN_SPEAK_API_KEY", "").strip()) and not CREDITS_EXHAUSTED.is_set(),
+                                 "credits_exhausted": CREDITS_EXHAUSTED.is_set()})
             return
         if path.startswith("/api/translations/"):
             job_id = path.rsplit("/", 1)[-1]
@@ -400,6 +409,9 @@ class SignBackHandler(BaseHTTPRequestHandler):
             return
         if self.path != "/api/translations":
             self.send_json(404, {"error": "Route not found."})
+            return
+        if CREDITS_EXHAUSTED.is_set():
+            self.send_json(402, {"error": "Sign-Speak free API credits are exhausted. Translation is paused."})
             return
         if not os.getenv("SIGN_SPEAK_API_KEY", "").strip():
             self.send_json(503, {"error": "IRIS is not connected yet. Add SIGN_SPEAK_API_KEY to .env and restart SignBack."})
